@@ -94,7 +94,11 @@ namespace RimMind.ModelService.Protocol
                 return Result<string, RimMindError>.Err(RimMindErrors.ClientPermanent("Request envelope is null."));
 
             return Result<string, RimMindError>.Ok(
-                DeepSeekProtocolAdapter.BuildRequestJson(envelope, endpoint, modelOverride));
+                DeepSeekProtocolAdapter.BuildRequestJson(
+                    envelope,
+                    endpoint,
+                    modelOverride,
+                    allowVisionAttachments: Capabilities.SupportsVision));
         }
 
         public Result<LlmResponse, RimMindError> ParseResponse(string responseBody, LlmRequestEnvelope? envelope = null) =>

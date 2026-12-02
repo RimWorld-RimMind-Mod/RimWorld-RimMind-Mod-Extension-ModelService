@@ -174,7 +174,7 @@ namespace RimMind.ModelService.Tests.Contracts
                             userContent[1]?["image_url"]?["url"]?.ToString());
                     }
                 }),
-                ("pure-text deepseek-v4-pro degrades multimodal user turn cleanly to plain string content", () =>
+                ("pure-text deepseek-v4-pro and allowVisionAttachments=false degrade multimodal user turn cleanly to plain string content", () =>
                 {
                     var envelope = BuildMultimodalUserEnvelope(prompt: "Evaluate defense plan.");
                     var proNode = new ModelEndpointConfig { modelName = "deepseek-v4-pro", safetyLevel = EndpointSafetyLevel.High };
@@ -186,6 +186,23 @@ namespace RimMind.ModelService.Tests.Contracts
                     Assert.Equal(JTokenType.String, userContent!.Type);
                     Assert.Equal("Evaluate defense plan.", userContent.ToString());
                     Assert.DoesNotContain(SamplePngBase64, root.ToString());
+
+                    var flashNode = new ModelEndpointConfig { modelName = "deepseek-flash", safetyLevel = EndpointSafetyLevel.Standard };
+                    var protoFlashRes = DeepSeekModelProtocol.Instance.BuildRequestJson(envelope, flashNode, "deepseek-flash");
+                    Assert.True(protoFlashRes.IsOk);
+                    var protoFlashContent = JObject.Parse(protoFlashRes.Value)["messages"]?[1]?["content"] as JArray;
+                    Assert.NotNull(protoFlashContent);
+                    Assert.Equal("image_url", protoFlashContent![1]?["type"]?.ToString());
+
+                    var protoProRes = DeepSeekModelProtocol.Instance.BuildRequestJson(envelope, proNode, "deepseek-v4-pro");
+                    Assert.True(protoProRes.IsOk);
+                    Assert.Equal(JTokenType.String, JObject.Parse(protoProRes.Value)["messages"]?[1]?["content"]?.Type);
+
+                    var disabledRoot = JObject.Parse(
+                        DeepSeekProtocolAdapter.BuildRequestJson(envelope, flashNode, allowVisionAttachments: false));
+                    Assert.Equal(JTokenType.String, disabledRoot["messages"]?[1]?["content"]?.Type);
+                    Assert.Equal("Evaluate defense plan.", disabledRoot["messages"]?[1]?["content"]?.ToString());
+                    Assert.DoesNotContain(SamplePngBase64, disabledRoot.ToString());
                 }));
         }
 

@@ -46,7 +46,8 @@ namespace RimMind.ModelService.Protocol
         public static string BuildRequestJson(
             LlmRequestEnvelope envelope,
             ModelEndpointConfig? endpoint,
-            string? modelOverride = null)
+            string? modelOverride = null,
+            bool allowVisionAttachments = true)
         {
             if (envelope == null) throw new ArgumentNullException(nameof(envelope));
 
@@ -64,7 +65,8 @@ namespace RimMind.ModelService.Protocol
 
             bool safetyHigh = endpoint != null && endpoint.safetyLevel == EndpointSafetyLevel.High;
             string? sanitizedUserId = SanitizeUserId(envelope.NpcId);
-            bool allowVisionAttachments = !string.Equals(normalizedModel, ProModelName, StringComparison.OrdinalIgnoreCase);
+            bool effectiveAllowVision = allowVisionAttachments &&
+                !string.Equals(normalizedModel, ProModelName, StringComparison.OrdinalIgnoreCase);
 
             return OpenAIWireCodec.BuildRequestJson(
                 envelope,
@@ -79,7 +81,7 @@ namespace RimMind.ModelService.Protocol
                     reasoningEffortWire,
                     safetyHigh,
                     sanitizedUserId),
-                allowVisionAttachments: allowVisionAttachments);
+                allowVisionAttachments: effectiveAllowVision);
         }
 
         private static void ApplyDeepSeekDialect(

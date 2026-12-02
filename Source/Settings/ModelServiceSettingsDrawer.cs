@@ -151,7 +151,7 @@ namespace RimMind.ModelService.Settings
                     settings.endpoints.Add(new ModelEndpointConfig
                     {
                         name = $"Node {settings.endpoints.Count + 1}",
-                        endpoint = "http://127.0.0.1:8000/v1",
+                        endpoint = defaultProtocol.DefaultEndpointUrl,
                         modelName = defaultProtocol.DefaultModel,
                         protocolId = defaultProtocol.ProtocolId,
                         priority = settings.endpoints.Count,
